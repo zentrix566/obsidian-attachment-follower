@@ -1,69 +1,71 @@
 # Attachment Follower
 
-为每篇 Markdown 笔记指定附件目录，在笔记改名或移动时，让受管理的附件目录随之迁移。
+[简体中文](README.zh-CN.md)
 
-## 主要功能
+Save attachments to custom folders for each Markdown note and move managed folders when their notes are renamed or moved.
 
-在 Markdown 编辑器中粘贴截图或拖入本地附件，插件会保存文件，并在粘贴位置或落点插入链接。常见图片、音视频和 PDF 会以嵌入形式插入，同名文件会得到数字后缀。链接格式遵循 Obsidian 的设置。
+## Features
 
-在「设置 → Attachment Follower」选择基准位置并保存模板。下表列出笔记 `项目/会议记录.md` 在三种模板下的附件目录。
+Paste a screenshot or drop a local file into the Markdown editor to save it and insert a link at the paste or drop position. Common image, audio, video, and PDF formats are embedded. Duplicate filenames get a numeric suffix, and links follow your Obsidian settings.
 
-| 基准位置 | 模板 | 实际目录 |
+Choose a base folder and save a template in **Settings → Attachment Follower**. For a note at `Projects/Meeting notes.md`, these templates produce the following folders.
+
+| Base folder | Template | Attachment folder |
 | --- | --- | --- |
-| 笔记所在目录 | `images/{note}`（默认） | `项目/images/会议记录/` |
-| 笔记所在目录 | `资料/images-{note}` | `项目/资料/images-会议记录/` |
-| 仓库根目录 | `attachments/{notePath}` | `attachments/项目/会议记录/` |
+| Note's folder | `images/{note}` (default) | `Projects/images/Meeting notes/` |
+| Note's folder | `media/images-{note}` | `Projects/media/images-Meeting notes/` |
+| Vault root | `attachments/{notePath}` | `attachments/Projects/Meeting notes/` |
 
-笔记相对模板的最后一级目录名须包含 `{note}`。仓库相对模板须以 `{notePath}` 结尾，它会展开为笔记从仓库根目录起算的路径，去掉 `.md`。
+For templates relative to the note, the final folder name must contain `{note}`. For templates relative to the vault, the template must end with `{notePath}`, which expands to the note's path from the vault root without the `.md` extension.
 
-插件创建的目录会自动纳入管理。笔记改名或移动时，插件会使用创建该目录时的模板计算新位置，并按 Obsidian 的链接更新设置处理引用。要自动更新引用，请开启「设置 → 文件与链接 → 自动更新内部链接」。目标目录冲突或附件目录中包含笔记、Canvas、Bases 文件时，插件会提示并保留附件目录。删除笔记会保留其附件。
+Folders created by the plugin are managed automatically. When you rename or move a note, the plugin uses the folder's original template to compute the new location. To update references automatically, enable **Settings → Files and links → Automatically update internal links**. The plugin keeps the folder in place and shows a notice if the destination already exists or the folder contains a note, Canvas file, or Bases file. Deleting the note leaves its attachments in place.
 
-旧版 `note-attachment-folder` 的 `images/{note}` 结构可以继续使用。切换前禁用旧插件。打开已有附件目录的笔记，在命令面板执行 **Attachment Follower: Manage the current note's existing attachment folder**，即可将当前模板对应的目录纳入管理。使用此命令前，请确认该目录专属于当前笔记。
+To migrate from `note-attachment-folder`, disable the old plugin first. Open a note with an existing attachment folder and run **Attachment Follower: Manage the current note's existing attachment folder** from the command palette to adopt the folder that matches the current template. Use this command for folders that belong exclusively to the current note.
 
-插件目前面向桌面版 Obsidian 的 Markdown 编辑器。Canvas、文件列表、其他插件的导入以及纯文本粘贴沿用各自的原有行为。设置和目录归属记录保存在当前仓库的插件数据中。插件在本地运行，无需账号或联网。
+Attachment Follower works in the Obsidian desktop Markdown editor. Canvas, the file explorer, imports by other plugins, and plain-text paste keep their usual behavior. The plugin stores settings and folder ownership records in the current vault and runs locally without an account or internet connection.
 
-## 安装
+## Installation
 
-在 Obsidian 1.8.7 或以上版本，把构建产物或 [GitHub Release](https://github.com/zentrix566/obsidian-attachment-follower/releases) 中的 `main.js` 和 `manifest.json` 放入仓库的 `.obsidian/plugins/attachment-follower/`，然后在「第三方插件」启用 **Attachment Follower**。
+On Obsidian 1.8.7 or later, copy `main.js` and `manifest.json` from the build output or the [latest GitHub release](https://github.com/zentrix566/obsidian-attachment-follower/releases/latest) into `.obsidian/plugins/attachment-follower/` in your vault. Then enable **Attachment Follower** under **Settings → Community plugins**.
 
-## 运行方式与常用命令
+## Development
 
-使用 Node.js 22.13 或更高的 22.x 版本，或 Node.js 24，并通过锁文件安装依赖。
+Use Node.js 22.13 or later in the 22.x series, or Node.js 24. Install dependencies from the lockfile.
 
-```bash
+```sh
 npm ci
 ```
 
-开发时监听源码变化，每次构建后把产物复制到测试仓库的插件目录，再重新加载插件。
+Watch for source changes. After each build, copy the files from `dist/` into the plugin folder in your test vault and reload the plugin.
 
-```bash
+```sh
 npm run dev
 ```
 
-检查 TypeScript 类型。
+Check TypeScript types.
 
-```bash
+```sh
 npm run check
 ```
 
-使用 Obsidian 官方 ESLint 规则检查插件源码和清单。
+Check the plugin source and manifest with Obsidian's ESLint rules.
 
-```bash
+```sh
 npm run lint
 ```
 
-生成发布文件 `dist/main.js` 和 `dist/manifest.json`。
+Build the release files `dist/main.js` and `dist/manifest.json`.
 
-```bash
+```sh
 npm run build
 ```
 
-## 发布到 Obsidian 社区插件市场
+## Publishing to the Obsidian Community directory
 
-1. 推送源码到 GitHub 默认分支。GitHub Actions 会构建插件并运行 Obsidian 审核规则。
-2. 推送与 `manifest.json` 版本完全匹配的 Git 标签，例如 `1.0.0`。发布流程会构建并上传 `main.js` 和 `manifest.json` 到 Release 草稿。检查资产后发布该草稿。
-3. 首次发布后，登录 Obsidian 社区目录，关联仓库所有者的 GitHub 账号，提交仓库 URL 并处理审核结果。[官方提交指南](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin)
+1. Push the source to the default branch on GitHub. GitHub Actions builds the plugin and runs Obsidian's review checks.
+2. Push a Git tag that exactly matches the version in `manifest.json`, such as `1.0.0`. The release workflow builds the plugin and attaches `main.js` and `manifest.json` to a draft release. Review the assets and publish the draft.
+3. For the initial submission, sign in to the Obsidian Community directory, connect the GitHub account that owns the repository, and submit the repository URL. Follow up on any review findings. [Official submission guide](https://docs.obsidian.md/Plugins/Releasing/Submit%20your%20plugin)
 
-## 作者与许可证
+## Author and license
 
 zentrix566 · [MIT](LICENSE)
