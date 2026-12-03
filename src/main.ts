@@ -29,12 +29,13 @@ export default class AttachmentFollower extends Plugin {
     this.addSettingTab(new AttachmentSettings(this.app, this));
     this.registerEditorExtension(attachmentEditor);
     this.registerEvent(this.app.workspace.on("editor-paste", (event, _editor, info) => {
-      if (event.clipboardData?.getData("text/plain")) return;
-      this.receive(event, event.clipboardData, info.file);
+      if (event.defaultPrevented || event.clipboardData?.getData("text/plain")) return;
+      if (this.receive(event, event.clipboardData, info.file)) event.preventDefault();
     }));
     this.registerEvent(this.app.workspace.on("editor-drop", (event, _editor, info) => {
+      if (event.defaultPrevented) return;
       if (Array.from(event.dataTransfer?.items ?? []).some((item) => item.webkitGetAsEntry?.()?.isDirectory)) return;
-      this.receive(event, event.dataTransfer, info.file, event);
+      if (this.receive(event, event.dataTransfer, info.file, event)) event.preventDefault();
     }));
     this.registerEvent(this.app.vault.on("rename", (file, oldPath) => {
       const newPath = file.path;
@@ -100,13 +101,12 @@ export default class AttachmentFollower extends Plugin {
     new Notice(`Attachment Follower: ${error instanceof Error ? error.message : String(error)}`);
   }
 
-  private receive(event: ClipboardEvent | DragEvent, data: DataTransfer | null, note: TFile | null, drop?: DragEvent): void {
-    if (event.defaultPrevented || !note || note.extension !== "md") return;
+  private receive(event: ClipboardEvent | DragEvent, data: DataTransfer | null, note: TFile | null, drop?: DragEvent): boolean {
+    if (!note || note.extension !== "md") return false;
     const files = Array.from(data?.files ?? []);
-    if (!files.length || files.some((file) => noteExtension.test(file.name))) return;
+    if (!files.length || files.some((file) => noteExtension.test(file.name))) return false;
     const insert = anchorInsertion(event, note, drop);
-    if (!insert) return;
-    event.preventDefault();
+    if (!insert) return false;
     const rule = this.rule;
     void this.enqueue(async () => {
       const saved: TFile[] = [];
@@ -140,6 +140,7 @@ export default class AttachmentFollower extends Plugin {
         }
       }
     });
+    return true;
   }
 
   private async availablePath(folder: string, name: string): Promise<string> {

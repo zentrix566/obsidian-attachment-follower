@@ -17,7 +17,9 @@ const build = await context({
     name: "copy-manifest",
     setup(build) {
       build.onEnd(async ({ errors }) => {
-        if (errors.length === 0) await copyFile("manifest.json", "dist/manifest.json");
+        if (errors.length > 0) return;
+        await copyFile("manifest.json", "dist/manifest.json");
+        if (!watch) await copyFile("dist/main.js", "main.js");
       });
     },
   }],
