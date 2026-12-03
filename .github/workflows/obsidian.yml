@@ -1,0 +1,28 @@
+name: Obsidian plugin
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["*"]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: obsidianmd/obsidian-workflows@v1
+        with:
+          scanner-lint: true
+
+  release:
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: obsidianmd/obsidian-workflows/.github/workflows/release.yml@v1
