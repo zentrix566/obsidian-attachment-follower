@@ -1,7 +1,7 @@
 {
   "id": "attachment-follower",
   "name": "Attachment Follower",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.8.7",
   "description": "Save attachments to customizable per-note folders and move them with their notes.",
   "author": "zentrix566",

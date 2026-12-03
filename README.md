@@ -4,11 +4,27 @@
 
 Save attachments to custom folders for each Markdown note and move managed folders when their notes are renamed or moved.
 
-## Features
+## Installation
 
-Paste a screenshot or drop a local file into the Markdown editor to save it and insert a link at the paste or drop position. Common image, audio, video, and PDF formats are embedded. Duplicate filenames get a numeric suffix, and links follow your Obsidian settings.
+Requires Obsidian desktop 1.8.7 or later.
 
-Choose a base folder and save a template in **Settings → Attachment Follower**. For a note at `Projects/Meeting notes.md`, these templates produce the following folders.
+1. Download `main.js` and `manifest.json` from the [latest GitHub release](https://github.com/zentrix566/obsidian-attachment-follower/releases/latest).
+2. Create `.obsidian/plugins/attachment-follower/` inside your vault and copy both files into it.
+3. In Obsidian, open **Settings → Community plugins** and enable **Attachment Follower**.
+
+## Usage
+
+1. Open **Settings → Attachment Follower**, choose a base folder, and set the attachment folder template.
+2. Select **Save**. The default template saves attachments to `images/{note}` next to the current note.
+3. Open a Markdown note in the editor and paste a screenshot or drag in a local file. The plugin saves the file and inserts its link at the paste or drop position.
+
+On Obsidian 1.13.0 and later, you can also find these options using global settings search.
+
+Common image, audio, video, and PDF formats are embedded. Duplicate filenames get a numeric suffix, and links follow your Obsidian settings.
+
+### Folder templates
+
+For a note at `Projects/Meeting notes.md`, these templates produce the following folders.
 
 | Base folder | Template | Attachment folder |
 | --- | --- | --- |
@@ -23,10 +39,6 @@ Folders created by the plugin are managed automatically. When you rename or move
 To migrate from `note-attachment-folder`, disable the old plugin first. Open a note with an existing attachment folder and run **Attachment Follower: Manage the current note's existing attachment folder** from the command palette to adopt the folder that matches the current template. Use this command for folders that belong exclusively to the current note.
 
 Attachment Follower works in the Obsidian desktop Markdown editor. Canvas, the file explorer, imports by other plugins, and plain-text paste keep their usual behavior. The plugin stores settings and folder ownership records in the current vault and runs locally without an account or internet connection.
-
-## Installation
-
-On Obsidian 1.8.7 or later, copy `main.js` and `manifest.json` from the build output or the [latest GitHub release](https://github.com/zentrix566/obsidian-attachment-follower/releases/latest) into `.obsidian/plugins/attachment-follower/` in your vault. Then enable **Attachment Follower** under **Settings → Community plugins**.
 
 ## Development
 
